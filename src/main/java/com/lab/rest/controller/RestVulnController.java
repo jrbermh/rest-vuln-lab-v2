@@ -31,21 +31,21 @@ public class RestVulnController {
     private static final Set<String> ALLOWED_HOSTS = Set.of("example.com", "www.example.com", "httpbin.org");
     private static final Pattern VALID_HOST_PATTERN = Pattern.compile("^[a-zA-Z0-9.-]{1,253}$");
 
-    // 1. SQL Injection (VULNERABLE)
+    
     @GetMapping("/users")
     public ResponseEntity<List<Map<String, Object>>> getUser(@RequestParam String username) {
         String sql = "SELECT id, username, role FROM users WHERE username = '" + username + "'";
         return ResponseEntity.ok(jdbcTemplate.queryForList(sql));
     }
 
-    // 2. Cross-Site Scripting (VULNERABLE)
+    
     @GetMapping(value = "/greet", produces = MediaType.TEXT_HTML_VALUE)
     public ResponseEntity<String> greet(@RequestParam String name) {
         String html = "<html><body><h1>Hola, " + name + "</h1></body></html>";
         return ResponseEntity.ok(html);
     }
 
-    // 3. SSRF (CORREGIDO: Allowlist de dominios, bloqueo de IPs privadas/locales y sin redirecciones)
+    
     @PostMapping("/fetch")
     public ResponseEntity<ApiMessage> fetchUrl(@RequestBody FetchRequest request) throws IOException {
         if (request == null || request.url() == null) {
@@ -93,7 +93,7 @@ public class RestVulnController {
         }
     }
 
-    // 4. Cross-Site Request Forgery (VULNERABLE)
+   
     @PostMapping("/users/password")
     public ResponseEntity<ApiMessage> changePassword(@RequestBody PasswordChangeRequest request) {
         String sql = "UPDATE users SET password = ? WHERE username = ?";
@@ -104,7 +104,7 @@ public class RestVulnController {
         return ResponseEntity.status(404).body(new ApiMessage("ERROR", "Usuario no encontrado"));
     }
 
-    // 5. Path Traversal (VULNERABLE)
+   
     @GetMapping("/files")
     public ResponseEntity<ApiMessage> readFile(@RequestParam String filename) throws IOException {
         String baseDir = "/tmp/docs/";
@@ -113,7 +113,7 @@ public class RestVulnController {
         return ResponseEntity.ok(new ApiMessage("OK", content));
     }
 
-    // 6. OS Command Injection (CORREGIDO: Validación con regex y ejecución directa sin shell)
+   
     @PostMapping("/network/ping")
     public ResponseEntity<ApiMessage> pingHost(@RequestBody PingRequest request) throws IOException {
         String host = (request != null) ? request.host() : null;
